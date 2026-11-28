@@ -17,6 +17,7 @@ class PromoOrder extends Authenticatable
         'password',
         'amount',
         'billing_period',
+        'contract_starts_at',
         'voucher_id',
         'voucher_code',
         'discount_amount',
@@ -40,6 +41,7 @@ class PromoOrder extends Authenticatable
         return [
             'password' => 'hashed',
             'commission_paid_at' => 'datetime',
+            'contract_starts_at' => 'date',
         ];
     }
 
@@ -64,21 +66,26 @@ class PromoOrder extends Authenticatable
     }
 
     /**
-     * Masa berlaku kontrak dihitung dari tanggal invoice diterbitkan (created_at)
-     * ditambah 1 bulan/tahun sesuai paket -- bukan kolom tersendiri, karena aturan
-     * defaultnya selalu "sejak invoice terbit", kecuali ada perjanjian tambahan
-     * di luar sistem (dicatat manual, bukan lewat form ini).
+     * Masa berlaku kontrak dihitung dari tanggal mulai kontrak ditambah 1 bulan/tahun
+     * sesuai paket. Default-nya tanggal invoice diterbitkan (created_at), tapi admin
+     * bisa menimpa lewat contract_starts_at -- dipakai untuk pelanggan lama yang
+     * sebenarnya sudah bayar/mulai lebih awal, namun invoice-nya baru dibuat belakangan.
      */
+    public function contractStartsAt(): \Carbon\Carbon
+    {
+        return $this->contract_starts_at ?? $this->created_at;
+    }
+
     public function contractEndsAt(): \Carbon\Carbon
     {
         return $this->billing_period === 'monthly'
-            ? $this->created_at->copy()->addMonth()
-            : $this->created_at->copy()->addYear();
+            ? $this->contractStartsAt()->copy()->addMonth()
+            : $this->contractStartsAt()->copy()->addYear();
     }
 
     public function contractPeriodLabel(): string
     {
-        return $this->created_at->format('d/m/Y').' s.d. '.$this->contractEndsAt()->format('d/m/Y');
+        return $this->contractStartsAt()->format('d/m/Y').' s.d. '.$this->contractEndsAt()->format('d/m/Y');
     }
 
     public function isMemberAccountActive(): bool

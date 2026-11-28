@@ -41,7 +41,7 @@
                 <option value="monthly" {{ old('billing_period', $c->billing_period ?? '') === 'monthly' ? 'selected' : '' }}>Bulanan (1 bulan)</option>
             </select>
             @error('billing_period') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            <div class="form-text">Menentukan masa berlaku di invoice: dihitung sejak invoice diterbitkan selama 1 tahun/bulan, kecuali ada perjanjian tambahan.</div>
+            <div class="form-text">Menentukan masa berlaku di invoice: 1 tahun/bulan sejak tanggal mulai kontrak, kecuali ada perjanjian tambahan.</div>
         </div>
     </div>
     <div class="col-md-6">
@@ -52,6 +52,13 @@
             <div class="form-text">Isi nominal yang benar-benar disepakati/dibayar (mis. harga promo khusus).</div>
         </div>
     </div>
+</div>
+
+<div class="form-group mb-3">
+    <label class="form-label">Tanggal Mulai Kontrak (opsional)</label>
+    <input type="date" name="contract_starts_at" value="{{ old('contract_starts_at', optional($c->contract_starts_at ?? null)->format('Y-m-d')) }}" class="form-control @error('contract_starts_at') is-invalid @enderror">
+    @error('contract_starts_at') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    <div class="form-text">Kosongkan untuk pakai tanggal invoice ini dibuat ({{ $c?->created_at?->format('d/m/Y') ?? 'hari ini' }}). Isi jika pelanggan sudah bayar/berlangganan lebih dulu dan invoice/datanya baru diinput sekarang -- masa berlaku akan dihitung dari tanggal ini.</div>
 </div>
 
 <div class="form-group mb-3">
