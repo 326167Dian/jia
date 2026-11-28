@@ -38,7 +38,7 @@
         @if ($order->additional_terms)
             <div class="row-item" style="display:block"><span>Ketentuan Tambahan</span><p style="margin:4px 0 0;white-space:pre-line">{{ $order->additional_terms }}</p></div>
         @endif
-        <p class="desc">Invoice ini tercatat resmi di sistem MySIFA dan tidak dipalsukan. Masa berlaku paket {{ $order->billingPeriodLabel() }} dihitung sejak invoice diterbitkan, kecuali ada perjanjian tambahan.</p>
+        <p class="desc">Invoice ini tercatat resmi di sistem MySIFA dan tidak dipalsukan. Masa berlaku paket {{ $order->billingPeriodLabel() }} dihitung sejak {{ $order->contractStartsAt()->format('d/m/Y') }}, kecuali ada perjanjian tambahan.</p>
       @else
         <div class="ico">❌</div>
         <h1 class="bad">Invoice Tidak Ditemukan</h1>

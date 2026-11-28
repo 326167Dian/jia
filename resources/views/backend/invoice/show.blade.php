@@ -159,7 +159,7 @@
             <ul class="list-disc list-inside space-y-1.5 leading-relaxed font-normal">
                 <li contenteditable="false">semua update fitur yang di release mysifa gratis</li>
                 <li contenteditable="false">semua fitur yang diminta konsumen diadakan karena untuk menyesuaikan dengan kondisi bisnis apotek konsumen akan dikenakan biaya</li>
-                <li contenteditable="false">masa berlaku paket {{ $order->billingPeriodLabel() }} dimulai sejak invoice ini diterbitkan ({{ $order->created_at->format('d/m/Y') }}) selama {{ $order->billing_period === 'monthly' ? '1 bulan' : '1 tahun' }} hingga {{ $order->contractEndsAt()->format('d/m/Y') }}, kecuali ada perjanjian tambahan</li>
+                <li contenteditable="false">masa berlaku paket {{ $order->billingPeriodLabel() }} dimulai {{ $order->contractStartsAt()->format('d/m/Y') }} selama {{ $order->billing_period === 'monthly' ? '1 bulan' : '1 tahun' }} hingga {{ $order->contractEndsAt()->format('d/m/Y') }}, kecuali ada perjanjian tambahan</li>
             </ul>
         </section>
 
