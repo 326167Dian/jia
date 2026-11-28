@@ -163,6 +163,13 @@
             </ul>
         </section>
 
+        @if ($order->additional_terms)
+            <section class="mt-6 pt-6 border-t border-gray-200 text-xs text-gray-600">
+                <h3 class="font-bold uppercase tracking-wider text-gray-800 mb-2">Ketentuan Tambahan</h3>
+                <p class="leading-relaxed font-normal whitespace-pre-line" contenteditable="false">{{ $order->additional_terms }}</p>
+            </section>
+        @endif
+
         <section class="mt-8 pt-6 border-t border-gray-200 flex justify-end">
             <div class="text-center">
                 <p class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Verifikasi Keaslian Invoice</p>

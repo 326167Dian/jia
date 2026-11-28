@@ -21,6 +21,7 @@ class PromoOrder extends Authenticatable
         'voucher_code',
         'discount_amount',
         'final_amount',
+        'additional_terms',
         'proof_path',
         'status',
         'reseller_id',

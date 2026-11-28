@@ -35,6 +35,7 @@ class CustomerController extends Controller
             'billing_period' => ['required', 'in:monthly,yearly'],
             'final_amount' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:pending,verified,rejected'],
+            'additional_terms' => ['nullable', 'string', 'max:2000'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -48,6 +49,7 @@ class CustomerController extends Controller
             'discount_amount' => 0,
             'final_amount' => $data['final_amount'],
             'status' => $data['status'],
+            'additional_terms' => $data['additional_terms'] ?? null,
             'password' => $data['password'] ?? null,
         ]);
 
@@ -69,6 +71,7 @@ class CustomerController extends Controller
             'billing_period' => ['required', 'in:monthly,yearly'],
             'final_amount' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:pending,verified,rejected'],
+            'additional_terms' => ['nullable', 'string', 'max:2000'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -80,6 +83,7 @@ class CustomerController extends Controller
             'final_amount' => $data['final_amount'],
             'billing_period' => $data['billing_period'],
             'status' => $data['status'],
+            'additional_terms' => $data['additional_terms'] ?? null,
         ]);
 
         if (! empty($data['password'])) {

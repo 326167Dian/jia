@@ -55,6 +55,13 @@
 </div>
 
 <div class="form-group mb-3">
+    <label class="form-label">Ketentuan Tambahan (opsional)</label>
+    <textarea name="additional_terms" rows="3" class="form-control @error('additional_terms') is-invalid @enderror" placeholder="Mis. jatuh tempo diperpanjang hingga 31/12/2027, diskon tambahan 10%, atau kelebihan bayar Rp50.000 dikreditkan ke periode berikutnya.">{{ old('additional_terms', $c->additional_terms ?? '') }}</textarea>
+    @error('additional_terms') <div class="invalid-feedback">{{ $message }}</div> @enderror
+    <div class="form-text">Untuk kasus khusus per-apotek: perpanjangan jatuh tempo, diskon, atau kelebihan pembayaran. Akan tampil di invoice sebagai catatan tambahan.</div>
+</div>
+
+<div class="form-group mb-3">
     <label class="form-label">Status</label>
     <select name="status" class="form-control @error('status') is-invalid @enderror" required>
         <option value="verified" {{ old('status', $c->status ?? 'verified') === 'verified' ? 'selected' : '' }}>Verified</option>

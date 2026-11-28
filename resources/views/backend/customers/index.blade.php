@@ -35,9 +35,11 @@
                                     'email' => $customer->email ?: '-',
                                     'amount' => 'Rp '.number_format($customer->final_amount, 0, ',', '.'),
                                     'billing_period' => $customer->billingPeriodLabel(),
+                                    'masa_berlaku' => $customer->contractPeriodLabel(),
                                     'voucher_code' => $customer->voucher_code ?: '-',
                                     'status' => ucfirst($customer->status),
                                     'tanggal' => $customer->created_at->format('d/m/Y H:i'),
+                                    'additional_terms' => $customer->additional_terms ?: '-',
                                     'nama_apotek' => $pharmacy->nama_apotek ?? '-',
                                     'nomor_izin_apotek' => $pharmacy->nomor_izin_apotek ?? '-',
                                     'alamat_apotek' => $pharmacy->alamat_apotek ?? '-',
@@ -162,6 +164,7 @@
         html += row('Total Bayar', d.amount);
         html += row('Kode Voucher', d.voucher_code);
         html += row('Tanggal Daftar', d.tanggal);
+        html += row('Masa Berlaku', d.masa_berlaku);
 
         html += '<h6>Kontak Customer</h6>';
         html += row('Nama', d.name);
@@ -185,6 +188,11 @@
         html += row('No. Telp Pemilik', d.telp_pemilik);
         html += row('Alamat Pemilik', d.alamat_pemilik);
         html += '</div>';
+
+        if (d.additional_terms && d.additional_terms !== '-') {
+            html += '<div class="detail-grid"><h6>Ketentuan Tambahan</h6></div>';
+            html += `<p style="font-size:13.5px;white-space:pre-line;margin-top:4px">${d.additional_terms}</p>`;
+        }
 
         document.getElementById('customerModalBody').innerHTML = html;
     });

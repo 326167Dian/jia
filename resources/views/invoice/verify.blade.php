@@ -35,6 +35,9 @@
         <div class="row-item"><span>Total Pembayaran</span><span>Rp {{ number_format($order->final_amount, 0, ',', '.') }}</span></div>
         <div class="row-item"><span>Tanggal</span><span>{{ $order->created_at->format('d/m/Y') }}</span></div>
         <div class="row-item"><span>Masa Berlaku</span><span>{{ $order->contractPeriodLabel() }}</span></div>
+        @if ($order->additional_terms)
+            <div class="row-item" style="display:block"><span>Ketentuan Tambahan</span><p style="margin:4px 0 0;white-space:pre-line">{{ $order->additional_terms }}</p></div>
+        @endif
         <p class="desc">Invoice ini tercatat resmi di sistem MySIFA dan tidak dipalsukan. Masa berlaku paket {{ $order->billingPeriodLabel() }} dihitung sejak invoice diterbitkan, kecuali ada perjanjian tambahan.</p>
       @else
         <div class="ico">❌</div>
