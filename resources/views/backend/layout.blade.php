@@ -130,6 +130,18 @@
                             <span class="nav-menu-item-title">Reseller</span>
                         </a>
                     </li>
+                    <li class="nav-menu-item {{ request()->routeIs('admin.employees.*') ? 'router-link-active' : '' }}">
+                        <a href="{{ route('admin.employees.index') }}">
+                            <i class="feather icon-briefcase"></i>
+                            <span class="nav-menu-item-title">Pegawai</span>
+                        </a>
+                    </li>
+                    <li class="nav-menu-item {{ request()->routeIs('admin.payslips.*') ? 'router-link-active' : '' }}">
+                        <a href="{{ route('admin.payslips.index') }}">
+                            <i class="feather icon-file-text"></i>
+                            <span class="nav-menu-item-title">Slip Gaji</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
 

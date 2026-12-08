@@ -5,8 +5,10 @@ use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\PaymentSettingController;
+use App\Http\Controllers\Admin\PayslipController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\PromoOrderController as AdminPromoOrderController;
 use App\Http\Controllers\Admin\ResellerController as AdminResellerController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\InvoiceVerificationController;
 use App\Http\Controllers\MediaFileController;
 use App\Http\Controllers\MidtransPaymentController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\PayslipVerificationController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PromoOrderController;
 use App\Http\Controllers\QrisPaymentController;
@@ -101,6 +104,9 @@ Route::post('/data-apotek/{orderCode}', [PharmacyController::class, 'update'])->
 // Verifikasi keaslian invoice (publik, diakses lewat scan QR di invoice)
 Route::get('/verifikasi-invoice/{orderCode}', [InvoiceVerificationController::class, 'show'])->name('invoice.verify');
 
+// Verifikasi keaslian slip gaji (publik, lewat scan QR di slip; token acak, bukan nomor urut)
+Route::get('/verifikasi-slip-gaji/{token}', [PayslipVerificationController::class, 'show'])->name('payslip.verify');
+
 // Member login (pelanggan yang sudah diverifikasi)
 Route::prefix('member')->name('member.')->group(function () {
     Route::get('/login', [MemberAuthController::class, 'showLogin'])->name('login');
@@ -166,6 +172,18 @@ Route::prefix('yusuf')->name('admin.')->group(function () {
         Route::get('/reseller/{reseller}', [AdminResellerController::class, 'show'])->name('resellers.show');
         Route::post('/reseller/{reseller}/approve', [AdminResellerController::class, 'approve'])->name('resellers.approve');
         Route::post('/reseller/{reseller}/reject', [AdminResellerController::class, 'reject'])->name('resellers.reject');
+
+        // Penggajian: data pegawai & slip gaji
+        Route::resource('pegawai', EmployeeController::class)
+            ->except(['show'])
+            ->names('employees')
+            ->parameters(['pegawai' => 'employee']);
+
+        Route::post('/slip-gaji/generate', [PayslipController::class, 'generate'])->name('payslips.generate');
+        Route::post('/slip-gaji/{payslip}/terbitkan', [PayslipController::class, 'publish'])->name('payslips.publish');
+        Route::resource('slip-gaji', PayslipController::class)
+            ->names('payslips')
+            ->parameters(['slip-gaji' => 'payslip']);
         Route::post('/reseller/{reseller}/order/{order}/komisi', [AdminResellerController::class, 'commission'])->name('resellers.commission');
     });
 });
