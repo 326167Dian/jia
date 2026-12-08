@@ -64,6 +64,7 @@ class EmployeeController extends Controller
             'employee_code' => ['required', 'string', 'max:30', Rule::unique('employees', 'employee_code')->ignore($employee?->id)],
             'name' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'max:255'],
+            'ptkp_status' => ['required', Rule::in(array_keys(Employee::PTKP_LABELS))],
             'phone' => ['nullable', 'string', 'max:30'],
             'bank_name' => ['nullable', 'string', 'max:50'],
             'bank_account_number' => ['nullable', 'string', 'max:50'],

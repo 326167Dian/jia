@@ -40,5 +40,10 @@ return [
         'jht_rate' => (float) env('PAYROLL_BPJS_JHT_RATE', 2),         // %
         'jp_rate' => (float) env('PAYROLL_BPJS_JP_RATE', 1),           // %
         'jp_cap' => (int) env('PAYROLL_BPJS_JP_CAP', 10547400),
+
+        // Iuran bagian perusahaan yang menambah penghasilan bruto PPh 21
+        'employer_kesehatan_rate' => (float) env('PAYROLL_BPJS_KES_EMPLOYER_RATE', 4),  // %
+        'employer_jkk_rate' => (float) env('PAYROLL_BPJS_JKK_RATE', 0.24),              // % (risiko sangat rendah)
+        'employer_jkm_rate' => (float) env('PAYROLL_BPJS_JKM_RATE', 0.3),               // %
     ],
 ];

@@ -179,6 +179,7 @@ Route::prefix('yusuf')->name('admin.')->group(function () {
             ->names('employees')
             ->parameters(['pegawai' => 'employee']);
 
+        Route::post('/slip-gaji/hitung-pph21', [PayslipController::class, 'previewPph21'])->name('payslips.pph21');
         Route::post('/slip-gaji/generate', [PayslipController::class, 'generate'])->name('payslips.generate');
         Route::post('/slip-gaji/{payslip}/terbitkan', [PayslipController::class, 'publish'])->name('payslips.publish');
         Route::resource('slip-gaji', PayslipController::class)

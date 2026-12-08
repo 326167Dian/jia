@@ -27,6 +27,17 @@
     </div>
     <div class="col-md-4">
         <div class="form-group mb-3">
+            <label class="form-label">Status PTKP</label>
+            <select name="ptkp_status" class="form-control" required>
+                @foreach (\App\Models\Employee::PTKP_LABELS as $key => $label)
+                    <option value="{{ $key }}" {{ old('ptkp_status', $e->ptkp_status ?? 'TK/0') === $key ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+            <div class="form-text">Untuk perhitungan PPh 21 otomatis.</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group mb-3">
             <label class="form-label">No. HP / WhatsApp</label>
             <input type="text" name="phone" value="{{ old('phone', $e->phone ?? '') }}" class="form-control">
         </div>

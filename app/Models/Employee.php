@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
+    public const PTKP_LABELS = [
+        'TK/0' => 'TK/0 — Lajang, tanpa tanggungan',
+        'TK/1' => 'TK/1 — Lajang, 1 tanggungan',
+        'TK/2' => 'TK/2 — Lajang, 2 tanggungan',
+        'TK/3' => 'TK/3 — Lajang, 3 tanggungan',
+        'K/0' => 'K/0 — Kawin, tanpa tanggungan',
+        'K/1' => 'K/1 — Kawin, 1 tanggungan',
+        'K/2' => 'K/2 — Kawin, 2 tanggungan',
+        'K/3' => 'K/3 — Kawin, 3 tanggungan',
+    ];
+
     // Komponen tetap yang tersimpan sebagai nilai bawaan karyawan
     public const DEFAULT_COMPONENTS = [
         'gaji_pokok',
@@ -20,6 +31,7 @@ class Employee extends Model
         'employee_code',
         'name',
         'position',
+        'ptkp_status',
         'phone',
         'bank_name',
         'bank_account_number',

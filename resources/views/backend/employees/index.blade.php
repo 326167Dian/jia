@@ -18,6 +18,7 @@
                             <th>Kode</th>
                             <th>Nama Pegawai</th>
                             <th>Jabatan</th>
+                            <th>PTKP</th>
                             <th>No. HP</th>
                             <th class="text-end">Gaji Pokok</th>
                             <th>Status</th>
@@ -30,6 +31,7 @@
                                 <td><b>{{ $employee->employee_code }}</b></td>
                                 <td>{{ $employee->name }}</td>
                                 <td>{{ $employee->position }}</td>
+                                <td>{{ $employee->ptkp_status }}</td>
                                 <td>{{ $employee->phone ?: '-' }}</td>
                                 <td class="text-end">Rp {{ number_format($employee->gaji_pokok, 0, ',', '.') }}</td>
                                 <td>
@@ -52,7 +54,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted">Belum ada data pegawai.</td>
+                                <td colspan="8" class="text-center text-muted">Belum ada data pegawai.</td>
                             </tr>
                         @endforelse
                     </tbody>

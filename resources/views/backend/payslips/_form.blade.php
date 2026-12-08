@@ -21,6 +21,20 @@
         $calc = Payslip::calculateBpjs((int) $payslip->gaji_pokok, (int) $payslip->tunjangan_jabatan, (int) $payslip->tunjangan_tempat_tinggal);
         $bpjsAuto = collect($bpjsFields)->every(fn ($f) => (int) $payslip->{$f} === $calc[$f]);
     }
+    // PPh 21 otomatis: slip baru = aktif; slip lama = aktif jika nilainya sama dengan hasil hitungan
+    if (session()->hasOldInput()) {
+        $pphAuto = (bool) old('pph21_auto');
+    } elseif (! $payslip->exists) {
+        $pphAuto = true;
+    } else {
+        $pphCalc = \App\Support\Pph21Calculator::calculate(
+            $payslip->employee, (int) $payslip->period_year, (int) $payslip->period_month,
+            $payslip->only(array_merge(array_keys(Payslip::EARNINGS), $bpjsFields)),
+            $payslip->items->where('type', 'earning')->map(fn ($i) => ['amount' => $i->amount])->all(),
+            $payslip->id,
+        );
+        $pphAuto = (int) $payslip->pph21 === $pphCalc['pph21'];
+    }
     $itemRowTemplate = view('backend.payslips._item-row', ['type' => '__TYPE__', 'index' => '__INDEX__', 'item' => ['name' => '', 'amount' => '']])->render();
 @endphp
 
@@ -126,11 +140,25 @@
                         </div>
                         @foreach (Payslip::DEDUCTIONS as $field => $label)
                             <div class="form-group mb-2">
-                                <label class="form-label small mb-1">{{ $label }}</label>
+                                @if ($field === 'pph21')
+                                    <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
+                                        <label class="form-label small mb-0">{{ $label }}</label>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input" type="checkbox" name="pph21_auto" id="pph21_auto" value="1" {{ $pphAuto ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="pph21_auto">PPh 21 otomatis</label>
+                                        </div>
+                                    </div>
+                                @else
+                                    <label class="form-label small mb-1">{{ $label }}</label>
+                                @endif
                                 <div class="input-group input-group-sm">
                                     <span class="input-group-text">Rp</span>
-                                    <input type="text" inputmode="numeric" name="{{ $field }}" id="{{ $field }}" value="{{ $rp($field) }}" class="form-control rupiah deduction text-end @error($field) is-invalid @enderror" @if (in_array($field, $bpjsFields) && $bpjsAuto) readonly @endif>
+                                    <input type="text" inputmode="numeric" name="{{ $field }}" id="{{ $field }}" value="{{ $rp($field) }}" class="form-control rupiah deduction text-end @error($field) is-invalid @enderror" @if ((in_array($field, $bpjsFields) && $bpjsAuto) || ($field === 'pph21' && $pphAuto)) readonly @endif>
                                 </div>
+                                @if ($field === 'pph21')
+                                    <div class="small text-muted mt-1" id="pph21-info"></div>
+                                    <div class="small text-danger mt-1 d-none" id="pph21-refund"></div>
+                                @endif
                             </div>
                         @endforeach
                         <div class="manual-items mt-3" data-type="deduction">
@@ -233,10 +261,67 @@
                     bpjsFields.forEach(k => set(k, 0));
                 }
                 applyBpjsMode();
+
                 recalc();
             });
 
             applyBpjsMode();
+
+            // ===== PPh 21 otomatis: hitungan diambil dari server (sumber angka yang sama saat disimpan) =====
+            const form = select.closest('form');
+            const pphAuto = document.getElementById('pph21_auto');
+            const pphInput = document.getElementById('pph21');
+            const pphInfo = document.getElementById('pph21-info');
+            const pphRefund = document.getElementById('pph21-refund');
+            const pphUrl = @json(route('admin.payslips.pph21'));
+            const payslipId = @json($payslip->id);
+            let pphTimer = null, pphSeq = 0;
+
+            function schedulePph21() {
+                if (! pphAuto.checked) return;
+                clearTimeout(pphTimer);
+                pphTimer = setTimeout(updatePph21, 350);
+            }
+
+            async function updatePph21() {
+                if (! pphAuto.checked) return;
+                if (! select.value) { pphInfo.textContent = 'Pilih pegawai untuk menghitung PPh 21.'; return; }
+                const fd = new FormData(form);
+                fd.delete('_method');
+                if (payslipId) fd.append('payslip_id', payslipId);
+                const seq = ++pphSeq;
+                pphInfo.textContent = 'Menghitung PPh 21…';
+                try {
+                    const res = await fetch(pphUrl, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
+                    if (! res.ok) throw new Error(res.status);
+                    const data = await res.json();
+                    if (seq !== pphSeq || ! pphAuto.checked) return;
+                    set('pph21', data.pph21);
+                    pphInfo.textContent = data.explanation;
+                    pphRefund.classList.toggle('d-none', ! data.refund);
+                    pphRefund.textContent = data.refund ? 'Lebih potong Rp ' + window.formatRupiah(data.refund) + ' — wajib dikembalikan ke pegawai (tambahkan sebagai komponen pendapatan manual).' : '';
+                    recalc();
+                } catch (e) {
+                    if (seq === pphSeq) pphInfo.textContent = 'Gagal menghitung PPh 21 otomatis. Coba lagi atau isi manual.';
+                }
+            }
+
+            function applyPphMode() {
+                pphInput.readOnly = pphAuto.checked;
+                pphInput.classList.toggle('bg-light', pphAuto.checked);
+                if (pphAuto.checked) {
+                    updatePph21();
+                } else {
+                    pphInfo.textContent = 'Diisi manual.';
+                    pphRefund.classList.add('d-none');
+                }
+            }
+
+            pphAuto.addEventListener('change', applyPphMode);
+            form.addEventListener('input', e => { if (e.target !== pphInput) schedulePph21(); });
+            form.addEventListener('change', e => { if (e.target !== pphAuto && e.target !== pphInput) schedulePph21(); });
+            form.addEventListener('click', e => { if (e.target.closest('.btn-remove-item')) setTimeout(schedulePph21, 0); });
+            applyPphMode();
 
             // Tambah / hapus baris komponen manual
             const rowTemplate = @json($itemRowTemplate);

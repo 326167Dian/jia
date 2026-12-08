@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Payslip;
+use App\Support\Pph21Calculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -153,7 +154,10 @@ class PayslipController extends Controller
                 ? Payslip::calculateBpjs($components['gaji_pokok'], $components['tunjangan_jabatan'], $components['tunjangan_tempat_tinggal'])
                 : [];
 
-            Payslip::create(array_merge($components, $bpjs, $this->employeeSnapshot($employee), [
+            $values = array_merge($components, $bpjs);
+            $values['pph21'] = Pph21Calculator::calculate($employee, (int) $data['tahun'], (int) $data['bulan'], $values)['pph21'];
+
+            Payslip::create(array_merge($values, $this->employeeSnapshot($employee), [
                 'employee_id' => $employee->id,
                 'period_year' => $data['tahun'],
                 'period_month' => $data['bulan'],
@@ -170,6 +174,61 @@ class PayslipController extends Controller
             : $employees->count().' slip draft dibuat dari nilai bawaan pegawai. Lengkapi lembur, bonus, dan potongan sebelum diterbitkan.';
 
         return redirect()->route('admin.payslips.index', $data)->with('success', $message);
+    }
+
+    /** Preview PPh 21 (AJAX dari form slip) — hasil sama persis dengan yang disimpan server. */
+    public function previewPph21(Request $request)
+    {
+        $request->validate([
+            'employee_id' => ['required', 'exists:employees,id'],
+            'period_year' => ['required', 'integer'],
+            'period_month' => ['required', 'integer', 'min:1', 'max:12'],
+        ]);
+
+        $money = array_merge(array_keys(Payslip::EARNINGS), array_keys(Payslip::DEDUCTIONS));
+        $data = $request->only(['employee_id', 'period_year', 'period_month']);
+        foreach ($money as $field) {
+            $data[$field] = (int) preg_replace('/\D/', '', (string) $request->input($field, '0'));
+        }
+
+        $items = ['earning' => []];
+        foreach ((array) $request->input('items.earning', []) as $row) {
+            $items['earning'][] = ['amount' => (int) preg_replace('/\D/', '', (string) ($row['amount'] ?? '0'))];
+        }
+
+        $request->merge(['pph21_auto' => true]);
+        $data = $this->applyAutoCalculations($request, $data, $items, $request->integer('payslip_id') ?: null, $result);
+
+        return response()->json($result + ['bpjs' => [
+            'bpjs_kesehatan' => $data['bpjs_kesehatan'], 'bpjs_jht' => $data['bpjs_jht'], 'bpjs_jp' => $data['bpjs_jp'],
+        ]]);
+    }
+
+    /** BPJS & PPh 21 otomatis — selalu dihitung ulang di server, abaikan angka yang dikirim form. */
+    private function applyAutoCalculations(Request $request, array $data, array $items, ?int $ignorePayslipId = null, ?array &$pphResult = null): array
+    {
+        if ($request->boolean('bpjs_auto')) {
+            $data = array_merge($data, Payslip::calculateBpjs(
+                (int) $data['gaji_pokok'],
+                (int) $data['tunjangan_jabatan'],
+                (int) $data['tunjangan_tempat_tinggal'],
+            ));
+        }
+
+        if ($request->boolean('pph21_auto')) {
+            $employee = Employee::findOrFail($data['employee_id']);
+            $pphResult = Pph21Calculator::calculate(
+                $employee,
+                (int) $data['period_year'],
+                (int) $data['period_month'],
+                $data,
+                $items['earning'] ?? [],
+                $ignorePayslipId,
+            );
+            $data['pph21'] = $pphResult['pph21'];
+        }
+
+        return $data;
     }
 
     private function employeeSnapshot(Employee $employee): array
@@ -234,17 +293,10 @@ class PayslipController extends Controller
             'items.*.*.name.required' => 'Nama komponen manual wajib diisi.',
         ]);
 
-        // BPJS otomatis: hitung ulang di server, abaikan angka yang dikirim form
-        if ($request->boolean('bpjs_auto')) {
-            $data = array_merge($data, Payslip::calculateBpjs(
-                (int) $data['gaji_pokok'],
-                (int) $data['tunjangan_jabatan'],
-                (int) $data['tunjangan_tempat_tinggal'],
-            ));
-        }
-
         $items = $data['items'] ?? [];
         unset($data['items']);
+
+        $data = $this->applyAutoCalculations($request, $data, $items, $payslip?->id);
         $data['overtime_hours'] = $data['overtime_hours'] ?? 0;
 
         return [$data, $items];
