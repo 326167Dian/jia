@@ -142,6 +142,12 @@
                             <span class="nav-menu-item-title">Slip Gaji</span>
                         </a>
                     </li>
+                    <li class="nav-menu-item {{ request()->routeIs('admin.interns.*') ? 'router-link-active' : '' }}">
+                        <a href="{{ route('admin.interns.index') }}">
+                            <i class="feather icon-award"></i>
+                            <span class="nav-menu-item-title">Peserta PKL</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
 

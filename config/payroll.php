@@ -29,6 +29,12 @@ return [
     // Format nomor slip: {prefix}/{tahun}/{bulan}/{urut 4 digit}
     'slip_prefix' => env('PAYROLL_SLIP_PREFIX', 'SG/MSF'),
 
+    // Sertifikat PKL. Format nomor: {prefix}/{tahun}/{bulan}/{urut 4 digit}
+    'internship' => [
+        'certificate_prefix' => env('PKL_CERTIFICATE_PREFIX', 'PKL/MSF'),
+        'city' => env('PKL_CERTIFICATE_CITY', 'Bekasi'),
+    ],
+
     /*
     | Iuran BPJS bagian karyawan (dipotong dari gaji).
     | Dasar upah = gaji pokok + tunjangan tetap (jabatan & tempat tinggal).

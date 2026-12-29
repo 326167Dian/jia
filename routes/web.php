@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\PaymentSettingController;
+use App\Http\Controllers\Admin\InternController;
 use App\Http\Controllers\Admin\PayslipController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\PromoOrderController as AdminPromoOrderController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\InvoiceVerificationController;
 use App\Http\Controllers\MediaFileController;
 use App\Http\Controllers\MidtransPaymentController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\InternVerificationController;
 use App\Http\Controllers\PayslipVerificationController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\PromoOrderController;
@@ -107,6 +109,9 @@ Route::get('/verifikasi-invoice/{orderCode}', [InvoiceVerificationController::cl
 // Verifikasi keaslian slip gaji (publik, lewat scan QR di slip; token acak, bukan nomor urut)
 Route::get('/verifikasi-slip-gaji/{token}', [PayslipVerificationController::class, 'show'])->name('payslip.verify');
 
+// Verifikasi keaslian sertifikat PKL (publik, lewat scan QR di sertifikat)
+Route::get('/verifikasi-sertifikat-pkl/{token}', [InternVerificationController::class, 'show'])->name('intern.verify');
+
 // Member login (pelanggan yang sudah diverifikasi)
 Route::prefix('member')->name('member.')->group(function () {
     Route::get('/login', [MemberAuthController::class, 'showLogin'])->name('login');
@@ -185,6 +190,12 @@ Route::prefix('yusuf')->name('admin.')->group(function () {
         Route::resource('slip-gaji', PayslipController::class)
             ->names('payslips')
             ->parameters(['slip-gaji' => 'payslip']);
+
+        // Peserta PKL & sertifikat (show = pratinjau/cetak sertifikat)
+        Route::post('/peserta-pkl/{intern}/terbitkan', [InternController::class, 'publish'])->name('interns.publish');
+        Route::resource('peserta-pkl', InternController::class)
+            ->names('interns')
+            ->parameters(['peserta-pkl' => 'intern']);
         Route::post('/reseller/{reseller}/order/{order}/komisi', [AdminResellerController::class, 'commission'])->name('resellers.commission');
     });
 });
