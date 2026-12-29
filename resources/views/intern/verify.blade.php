@@ -34,6 +34,7 @@
         <div class="row-item"><span>Nama Peserta</span><span><b>{{ $intern->name }}</b></span></div>
         <div class="row-item"><span>Asal</span><span>{{ $intern->school }}</span></div>
         <div class="row-item"><span>Periode PKL</span><span>{{ $intern->periodLabel() }}</span></div>
+        <div class="row-item"><span>Diketahui oleh</span><span>{{ $intern->signer_name }}<br>{{ $intern->signer_title }}</span></div>
         <div class="row-item"><span>Tanggal Sertifikat</span><span>{{ \App\Models\Payslip::formatDateId($intern->certificate_date) }}</span></div>
         <p class="desc">Sertifikat ini diterbitkan resmi oleh {{ config('payroll.company.name') }} dan tercatat di sistem MySIFA.</p>
       @else

@@ -120,8 +120,8 @@ class InternController extends Controller
     {
         return new Intern([
             'status' => 'aktif',
-            'signer_name' => config('payroll.signer.name'),
-            'signer_title' => config('payroll.signer.title'),
+            'signer_name' => config('payroll.internship.signer_name'),
+            'signer_title' => config('payroll.internship.signer_title'),
         ]);
     }
 
@@ -170,8 +170,8 @@ class InternController extends Controller
             'school' => 'asal sekolah / kampus',
             'start_date' => 'tanggal mulai',
             'end_date' => 'tanggal selesai',
-            'signer_name' => 'nama penanda tangan',
-            'signer_title' => 'jabatan penanda tangan',
+            'signer_name' => 'nama pada Diketahui oleh',
+            'signer_title' => 'jabatan pada Diketahui oleh',
         ]);
     }
 }

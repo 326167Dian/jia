@@ -33,6 +33,9 @@ return [
     'internship' => [
         'certificate_prefix' => env('PKL_CERTIFICATE_PREFIX', 'PKL/MSF'),
         'city' => env('PKL_CERTIFICATE_CITY', 'Bekasi'),
+        // Isian awal "Diketahui oleh" di form peserta PKL
+        'signer_name' => env('PKL_SIGNER_NAME', ''),
+        'signer_title' => env('PKL_SIGNER_TITLE', 'Kepala Divisi IT'),
     ],
 
     /*

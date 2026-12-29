@@ -42,13 +42,11 @@
         .origin { margin-top: 2mm; font-size: 11pt; line-height: 1.45; }
         .body { margin-top: 4mm; max-width: 215mm; font-size: 11.5pt; line-height: 1.6; text-wrap: balance; }
         .body b { color: var(--navy); }
-        .foot { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr 34mm 1fr; align-items: end; gap: 8mm; font-size: 10pt; }
-        .sign .space { height: 19mm; }
-        .sign .who { display: inline-block; min-width: 62mm; padding-bottom: 1mm; border-bottom: 1px solid var(--navy); font-weight: 700; color: var(--navy); }
-        .sign .role { margin-top: 1mm; color: var(--mute); }
-        .qr { font-size: 7pt; line-height: 1.35; color: var(--mute); }
-        .qr #cert-qr { display: inline-block; margin-bottom: 1mm; }
-        .qr #cert-qr img, .qr #cert-qr canvas { width: 20mm; height: 20mm; }
+        .foot { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 7mm; }
+        #cert-qr img, #cert-qr canvas { width: 27mm; height: 27mm; }
+        .known { text-align: left; font-size: 10.5pt; line-height: 1.5; color: var(--mute); }
+        .known .who { font-size: 12.5pt; font-weight: 700; color: var(--navy); }
+        .note { margin-top: 4mm; font-size: 8.5pt; color: var(--mute); }
         .draft { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 120pt 'Inter', Arial, sans-serif;
                  color: rgba(200, 60, 40, .13); transform: rotate(-24deg); pointer-events: none; }
 
@@ -107,28 +105,17 @@
                     mulai <b>{{ Payslip::formatDateId($intern->start_date) }}</b> sampai dengan <b>{{ Payslip::formatDateId($intern->end_date) }}</b> ({{ $intern->durationLabel() }})@if ($intern->predicate) dengan predikat <b>{{ $intern->predicate }}</b>@endif.
                 </p>
 
+                {{-- Tanpa tanda tangan basah: keaslian diperiksa lewat QR --}}
                 <div class="foot">
-                    <div class="sign">
-                        @if ($intern->mentor_name)
-                            <p>Pembimbing Lapangan</p>
-                            <div class="space"></div>
-                            <p class="who">{{ $intern->mentor_name }}</p>
-                            <p class="role">{{ $intern->mentor_title ?: 'Pembimbing' }}</p>
-                        @endif
-                    </div>
-                    <div class="qr">
-                        @if ($intern->isPublished())
-                            <div id="cert-qr"></div>
-                            <p>Pindai untuk memeriksa keaslian sertifikat</p>
-                        @endif
-                    </div>
-                    <div class="sign">
+                    @if ($intern->isPublished()) <div id="cert-qr"></div> @endif
+                    <div class="known">
                         <p>{{ $city }}, {{ Payslip::formatDateId($certDate) }}</p>
-                        <div class="space"></div>
+                        <p>Diketahui oleh</p>
                         <p class="who">{{ $intern->signer_name }}</p>
-                        <p class="role">{{ $intern->signer_title }}</p>
+                        <p>{{ $intern->signer_title }}</p>
                     </div>
                 </div>
+                <p class="note">Sertifikat ini diterbitkan secara elektronik tanpa tanda tangan basah. Pindai QR untuk memeriksa keasliannya.</p>
             </div>
             @unless ($intern->isPublished()) <div class="draft">DRAF</div> @endunless
         </main>

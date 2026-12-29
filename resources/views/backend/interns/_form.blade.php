@@ -78,7 +78,7 @@
     <div class="col-md-4 mb-3">
         <label class="form-label" for="mentor_name">Nama Pembimbing Lapangan</label>
         <input type="text" id="mentor_name" name="mentor_name" value="{{ $val('mentor_name') }}" class="form-control @error('mentor_name') is-invalid @enderror">
-        <div class="form-text">Kosongkan bila tidak ikut menandatangani sertifikat.</div>
+        <div class="form-text">Untuk arsip, tidak dicetak di sertifikat.</div>
         @error('mentor_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
     <div class="col-md-4 mb-3">
@@ -97,12 +97,13 @@
         @error('certificate_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
     <div class="col-md-5 mb-3">
-        <label class="form-label" for="signer_name">Nama Penanda Tangan</label>
+        <label class="form-label" for="signer_name">Diketahui oleh (Nama)</label>
         <input type="text" id="signer_name" name="signer_name" value="{{ $val('signer_name') }}" class="form-control @error('signer_name') is-invalid @enderror" required>
+        <div class="form-text">Pejabat yang benar-benar mengetahui dan menyetujui PKL peserta ini. Tercetak di sebelah QR.</div>
         @error('signer_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
     <div class="col-md-4 mb-3">
-        <label class="form-label" for="signer_title">Jabatan Penanda Tangan</label>
+        <label class="form-label" for="signer_title">Jabatan</label>
         <input type="text" id="signer_title" name="signer_title" value="{{ $val('signer_title') }}" class="form-control @error('signer_title') is-invalid @enderror" required>
         @error('signer_title') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
