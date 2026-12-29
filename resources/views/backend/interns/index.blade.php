@@ -61,10 +61,10 @@
                                             <i class="feather icon-award"></i> Sertifikat
                                         </a>
                                     @endif
+                                    <a href="{{ route('admin.interns.edit', $intern) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="feather icon-edit-2"></i> Edit
+                                    </a>
                                     @unless ($intern->isPublished())
-                                        <a href="{{ route('admin.interns.edit', $intern) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="feather icon-edit-2"></i> Edit
-                                        </a>
                                         <form action="{{ route('admin.interns.destroy', $intern) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data peserta PKL ini?');">
                                             @csrf
                                             @method('DELETE')

@@ -73,6 +73,12 @@ class Intern extends Model
         return $this->published_at !== null;
     }
 
+    /** Data dikoreksi setelah sertifikat terbit (ditampilkan di halaman verifikasi QR). */
+    public function isRevised(): bool
+    {
+        return $this->isPublished() && $this->updated_at?->gt($this->published_at->copy()->addMinute());
+    }
+
     /** "6 Oktober 2026 s.d. 24 Desember 2026" */
     public function periodLabel(): string
     {

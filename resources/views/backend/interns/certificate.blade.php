@@ -64,9 +64,7 @@
         <span>{{ $intern->isPublished() ? 'Sertifikat resmi, terbit '.$intern->published_at->timezone(App\Models\Intern::TIMEZONE)->format('d/m/Y H:i') : 'Draf. Periksa isinya, lalu klik Terbitkan untuk mendapat nomor dan QR.' }}</span>
         <div class="actions">
             <a href="{{ route('admin.interns.index') }}">Kembali</a>
-            @unless ($intern->isPublished())
-                <a href="{{ route('admin.interns.edit', $intern) }}">Edit</a>
-            @endunless
+            <a href="{{ route('admin.interns.edit', $intern) }}">Edit</a>
             <form method="POST" action="{{ route('admin.interns.publish', $intern) }}" @if ($intern->isPublished()) onsubmit="return confirm('Batalkan terbit? QR pada sertifikat yang sudah dicetak tidak akan berlaku.');" @endif>
                 @csrf
                 <button class="{{ $intern->isPublished() ? '' : 'publish' }}">{{ $intern->isPublished() ? 'Batalkan Terbit' : 'Terbitkan' }}</button>

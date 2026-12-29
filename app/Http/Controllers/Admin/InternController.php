@@ -60,20 +60,30 @@ class InternController extends Controller
 
     public function edit(Intern $intern)
     {
-        if ($intern->isPublished()) {
-            return $this->lockedResponse($intern);
-        }
-
         return view('backend.interns.edit', compact('intern'));
     }
 
     public function update(Request $request, Intern $intern)
     {
+        $data = $this->validateData($request);
+
+        // Sertifikat yang sudah terbit boleh dikoreksi: nomor & QR tetap, isinya ikut diperbarui.
         if ($intern->isPublished()) {
-            return $this->lockedResponse($intern);
+            if ($data['status'] !== 'selesai') {
+                $intern->update($data + ['published_at' => null]);
+
+                return redirect()->route('admin.interns.index')
+                    ->with('success', 'Data diperbarui. Sertifikat '.$intern->certificate_number.' otomatis dibatalkan karena statusnya bukan Selesai.');
+            }
+
+            $data['certificate_date'] ??= $intern->certificate_date;
+            $intern->update($data);
+
+            return redirect()->route('admin.interns.show', $intern)
+                ->with('success', 'Sertifikat '.$intern->certificate_number.' diperbarui. Cetak ulang dan tarik cetakan lama; nomor dan QR tidak berubah.');
         }
 
-        $intern->update($this->validateData($request));
+        $intern->update($data);
 
         return $this->redirectAfterSave($intern, 'Data peserta PKL berhasil diperbarui.');
     }
@@ -130,13 +140,6 @@ class InternController extends Controller
         return $intern->isFinished()
             ? redirect()->route('admin.interns.show', $intern)->with('success', $message.' Periksa sertifikatnya, lalu terbitkan.')
             : redirect()->route('admin.interns.index')->with('success', $message);
-    }
-
-    /** Isi sertifikat yang sudah terbit tidak boleh berubah tanpa dibatalkan dulu. */
-    private function lockedResponse(Intern $intern)
-    {
-        return redirect()->route('admin.interns.show', $intern)
-            ->with('error', 'Sertifikat sudah terbit, jadi datanya dikunci. Klik Batalkan Terbit dulu bila ada yang perlu diperbaiki.');
     }
 
     private function validateData(Request $request): array

@@ -8,6 +8,10 @@
     <div class="alert alert-danger">Data belum tersimpan. Periksa isian yang ditandai merah.</div>
 @endif
 
+@if ($intern->isPublished())
+    <div class="alert alert-warning">Sertifikat <b>{{ $intern->certificate_number }}</b> sudah terbit. Perubahan di sini langsung berlaku di sertifikat dan halaman QR, jadi cetak ulang setelah menyimpan.</div>
+@endif
+
 <h6 class="text-muted text-uppercase mb-3" style="letter-spacing:.05em">Data Peserta</h6>
 <div class="row">
     <div class="col-md-6 mb-3">
